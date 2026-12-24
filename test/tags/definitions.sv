@@ -26,7 +26,7 @@ class driver;
   //                   ^ definition.method
 
   function void run();
-  //            ^ definition.function
+  //            ^ definition.method
     this.go();
     //   ^ reference.call
   endfunction
@@ -51,6 +51,43 @@ module top;
     drv.env.reset();
     //      ^ reference.call
     w = `CLAMP(3);
-    //   ^ reference.call
+    //   ^ reference.macro
   end
 endmodule
+
+module sized #(
+  parameter int WIDTH = 8,
+  //            ^ definition.constant
+  int DEPTH = 4
+  //  ^ definition.constant
+) ();
+  localparam TOTAL = WIDTH * DEPTH;
+  //         ^ definition.constant
+  parameter logic [1:0] MODE = 0, KIND = 1;
+  //                    ^ definition.constant
+  //                              ^ definition.constant
+  import "DPI-C" function int c_time();
+  //                          ^ definition.function
+endmodule
+
+class worker;
+  localparam int LIMIT = 2;
+  //             ^ definition.constant
+  virtual task poll();
+  //           ^ definition.method
+  endtask
+
+  static function int count();
+  //                  ^ definition.method
+    return LIMIT;
+  endfunction
+
+  pure virtual function void stop();
+  //                         ^ definition.method
+  extern task drain();
+  //          ^ definition.method
+endclass
+
+task worker::drain();
+//           ^ definition.method
+endtask

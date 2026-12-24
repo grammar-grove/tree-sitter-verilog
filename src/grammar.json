@@ -38078,10 +38078,6 @@
       "_macro_sequence_item"
     ],
     [
-      "list_of_port_connections",
-      "_directives"
-    ],
-    [
       "_directives",
       "module_instantiation"
     ],

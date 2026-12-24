@@ -5059,7 +5059,6 @@ module.exports = grammar({
     [$.port_reference, $.class_type, $.tf_call, $.hierarchical_identifier],
     [$._explicit_port, $.ansi_port_declaration],
     [$.macro_property, $._macro_sequence_item],
-    [$.list_of_port_connections, $._directives],
     [$._directives, $.module_instantiation],
     [$.list_of_param_assignments],
 

@@ -202,6 +202,7 @@
 
 
 ;; Numbers
+(macro_sized_number) @number
 (hex_number
  size: (unsigned_number) @number
  base: (hex_base) @punctuation.delimiter)

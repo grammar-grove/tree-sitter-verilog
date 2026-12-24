@@ -48,6 +48,8 @@ module top;
   initial begin
     settle();
     // <- reference.call
+    drv.env.reset();
+    //      ^ reference.call
     w = `CLAMP(3);
     //   ^ reference.call
   end

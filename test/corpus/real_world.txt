@@ -1,0 +1,799 @@
+================================================================================
+Assertion macro arguments take properties and sequences
+================================================================================
+
+module m;
+  `ASSERT(a_req, req |=> gnt, clk)
+  `ASSERT(a_seq, a == b [*2] ##2 c or d |-> ((e && !f) |=> g))
+  `ASSERT(a_delay, ##1 ready)
+endmodule
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (module_declaration
+    (module_ansi_header
+      (module_keyword)
+      (simple_identifier))
+    (text_macro_usage
+      (simple_identifier)
+      (list_of_actual_arguments
+        (actual_argument
+          (param_expression
+            (mintypmax_expression
+              (expression
+                (primary
+                  (hierarchical_identifier
+                    (simple_identifier)))))))
+        (actual_argument
+          (macro_property
+            (expression
+              (primary
+                (hierarchical_identifier
+                  (simple_identifier))))
+            (property_expr
+              (sequence_expr
+                (expression_or_dist
+                  (expression
+                    (primary
+                      (hierarchical_identifier
+                        (simple_identifier)))))))))
+        (actual_argument
+          (param_expression
+            (mintypmax_expression
+              (expression
+                (primary
+                  (hierarchical_identifier
+                    (simple_identifier)))))))))
+    (text_macro_usage
+      (simple_identifier)
+      (list_of_actual_arguments
+        (actual_argument
+          (param_expression
+            (mintypmax_expression
+              (expression
+                (primary
+                  (hierarchical_identifier
+                    (simple_identifier)))))))
+        (actual_argument
+          (macro_property
+            (expression
+              (expression
+                (primary
+                  (hierarchical_identifier
+                    (simple_identifier))))
+              (expression
+                (primary
+                  (hierarchical_identifier
+                    (simple_identifier)))))
+            (consecutive_repetition
+              (constant_expression
+                (constant_primary
+                  (primary_literal
+                    (integral_number
+                      (decimal_number
+                        (unsigned_number)))))))
+            (cycle_delay_range
+              (constant_primary
+                (primary_literal
+                  (integral_number
+                    (decimal_number
+                      (unsigned_number))))))
+            (expression
+              (primary
+                (hierarchical_identifier
+                  (simple_identifier))))
+            (expression
+              (primary
+                (hierarchical_identifier
+                  (simple_identifier))))
+            (property_expr
+              (property_expr
+                (sequence_expr
+                  (expression_or_dist
+                    (expression
+                      (primary
+                        (mintypmax_expression
+                          (expression
+                            (expression
+                              (primary
+                                (hierarchical_identifier
+                                  (simple_identifier))))
+                            (expression
+                              (unary_operator)
+                              (primary
+                                (hierarchical_identifier
+                                  (simple_identifier))))))))))
+                (property_expr
+                  (sequence_expr
+                    (expression_or_dist
+                      (expression
+                        (primary
+                          (hierarchical_identifier
+                            (simple_identifier)))))))))))))
+    (text_macro_usage
+      (simple_identifier)
+      (list_of_actual_arguments
+        (actual_argument
+          (param_expression
+            (mintypmax_expression
+              (expression
+                (primary
+                  (hierarchical_identifier
+                    (simple_identifier)))))))
+        (actual_argument
+          (macro_property
+            (cycle_delay_range
+              (constant_primary
+                (primary_literal
+                  (integral_number
+                    (decimal_number
+                      (unsigned_number))))))
+            (property_expr
+              (sequence_expr
+                (expression_or_dist
+                  (expression
+                    (primary
+                      (hierarchical_identifier
+                        (simple_identifier)))))))))))))
+
+================================================================================
+Severity task with a finish number only
+================================================================================
+
+module m;
+  initial $fatal(1);
+  initial $fatal(1, "stop %0d", 2);
+endmodule
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (module_declaration
+    (module_ansi_header
+      (module_keyword)
+      (simple_identifier))
+    (initial_construct
+      (statement_or_null
+        (statement
+          (statement_item
+            (subroutine_call_statement
+              (severity_system_task
+                (finish_number)))))))
+    (initial_construct
+      (statement_or_null
+        (statement
+          (statement_item
+            (subroutine_call_statement
+              (severity_system_task
+                (finish_number)
+                (list_of_arguments
+                  (expression
+                    (primary
+                      (primary_literal
+                        (string_literal
+                          (quoted_string
+                            (quoted_string_item))))))
+                  (expression
+                    (primary
+                      (primary_literal
+                        (integral_number
+                          (decimal_number
+                            (unsigned_number)))))))))))))))
+
+================================================================================
+Foreach with one bracket pair per dimension and an empty body
+================================================================================
+
+module m;
+  initial begin
+    foreach (d[i][j]) d[i][j] = 0;
+    foreach (d[i]) ;
+  end
+endmodule
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (module_declaration
+    (module_ansi_header
+      (module_keyword)
+      (simple_identifier))
+    (initial_construct
+      (statement_or_null
+        (statement
+          (statement_item
+            (seq_block
+              (statement_or_null
+                (statement
+                  (statement_item
+                    (loop_statement
+                      (hierarchical_identifier
+                        (simple_identifier))
+                      (loop_variables
+                        (simple_identifier))
+                      (loop_variables
+                        (simple_identifier))
+                      (statement
+                        (statement_item
+                          (blocking_assignment
+                            (operator_assignment
+                              (variable_lvalue
+                                (hierarchical_identifier
+                                  (simple_identifier))
+                                (select
+                                  (bit_select
+                                    (expression
+                                      (primary
+                                        (hierarchical_identifier
+                                          (simple_identifier)))))
+                                  (bit_select
+                                    (expression
+                                      (primary
+                                        (hierarchical_identifier
+                                          (simple_identifier)))))))
+                              (assignment_operator)
+                              (expression
+                                (primary
+                                  (primary_literal
+                                    (integral_number
+                                      (decimal_number
+                                        (unsigned_number))))))))))))))
+              (statement_or_null
+                (statement
+                  (statement_item
+                    (loop_statement
+                      (hierarchical_identifier
+                        (simple_identifier))
+                      (loop_variables
+                        (simple_identifier)))))))))))))
+
+================================================================================
+Macros as number size and value, seconds literals
+================================================================================
+
+module m;
+  initial begin
+    a = `WIDTH'h1;
+    b = 32'h`ADDR;
+    #5 s = 1;
+    #2s;
+  end
+endmodule
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (module_declaration
+    (module_ansi_header
+      (module_keyword)
+      (simple_identifier))
+    (initial_construct
+      (statement_or_null
+        (statement
+          (statement_item
+            (seq_block
+              (statement_or_null
+                (statement
+                  (statement_item
+                    (blocking_assignment
+                      (operator_assignment
+                        (variable_lvalue
+                          (hierarchical_identifier
+                            (simple_identifier)))
+                        (assignment_operator)
+                        (expression
+                          (primary
+                            (primary_literal
+                              (integral_number
+                                (macro_sized_number))))))))))
+              (statement_or_null
+                (statement
+                  (statement_item
+                    (blocking_assignment
+                      (operator_assignment
+                        (variable_lvalue
+                          (hierarchical_identifier
+                            (simple_identifier)))
+                        (assignment_operator)
+                        (expression
+                          (primary
+                            (primary_literal
+                              (integral_number
+                                (hex_number
+                                  (unsigned_number)
+                                  (hex_base)
+                                  (text_macro_usage
+                                    (simple_identifier))))))))))))
+              (statement_or_null
+                (statement
+                  (statement_item
+                    (procedural_timing_control_statement
+                      (delay_control
+                        (delay_value
+                          (unsigned_number)))
+                      (statement_or_null
+                        (statement
+                          (statement_item
+                            (blocking_assignment
+                              (operator_assignment
+                                (variable_lvalue
+                                  (hierarchical_identifier
+                                    (simple_identifier)))
+                                (assignment_operator)
+                                (expression
+                                  (primary
+                                    (primary_literal
+                                      (integral_number
+                                        (decimal_number
+                                          (unsigned_number)))))))))))))))
+              (statement_or_null
+                (statement
+                  (statement_item
+                    (procedural_timing_control_statement
+                      (delay_control
+                        (delay_value
+                          (time_literal)))
+                      (statement_or_null))))))))))))
+
+================================================================================
+Macro as module name and type
+================================================================================
+
+module m;
+  typedef `REQ_T(Cfg) req_t;
+  `REGFILE regs (.clk(clk));
+endmodule
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (module_declaration
+    (module_ansi_header
+      (module_keyword)
+      (simple_identifier))
+    (data_declaration
+      (type_declaration
+        (text_macro_usage
+          (simple_identifier)
+          (list_of_actual_arguments
+            (actual_argument
+              (param_expression
+                (mintypmax_expression
+                  (expression
+                    (primary
+                      (hierarchical_identifier
+                        (simple_identifier)))))))))
+        (simple_identifier)))
+    (module_instantiation
+      (text_macro_usage
+        (simple_identifier))
+      (hierarchical_instance
+        (name_of_instance
+          (simple_identifier))
+        (list_of_port_connections
+          (named_port_connection
+            (simple_identifier)
+            (expression
+              (primary
+                (hierarchical_identifier
+                  (simple_identifier))))))))))
+
+================================================================================
+Conditional directives in parameter and port lists
+================================================================================
+
+module m #(
+`ifdef A
+  parameter int W = 1,
+`else
+  parameter int W = 2,
+`endif
+  parameter int D = 3
+) (input a
+`ifdef B
+  , input b
+`endif
+);
+  leaf #(
+    .X(1)
+`ifndef C
+    , .Y
+`endif
+  ) u0 (
+    .a(a),
+`ifdef B
+    .b(b),
+`endif
+    .c(c)
+  );
+  leaf u1 (, a, , b);
+endmodule
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (module_declaration
+    (module_ansi_header
+      (module_keyword)
+      (simple_identifier)
+      (parameter_port_list
+        (conditional_compilation_directive
+          (ifdef_condition
+            (simple_identifier)))
+        (parameter_port_declaration
+          (parameter_declaration
+            (data_type_or_implicit
+              (data_type
+                (integer_atom_type)))
+            (list_of_param_assignments
+              (param_assignment
+                (simple_identifier)
+                (constant_param_expression
+                  (constant_mintypmax_expression
+                    (constant_expression
+                      (constant_primary
+                        (primary_literal
+                          (integral_number
+                            (decimal_number
+                              (unsigned_number))))))))))))
+        (conditional_compilation_directive)
+        (parameter_port_declaration
+          (parameter_declaration
+            (data_type_or_implicit
+              (data_type
+                (integer_atom_type)))
+            (list_of_param_assignments
+              (param_assignment
+                (simple_identifier)
+                (constant_param_expression
+                  (constant_mintypmax_expression
+                    (constant_expression
+                      (constant_primary
+                        (primary_literal
+                          (integral_number
+                            (decimal_number
+                              (unsigned_number))))))))))))
+        (conditional_compilation_directive)
+        (parameter_port_declaration
+          (parameter_declaration
+            (data_type_or_implicit
+              (data_type
+                (integer_atom_type)))
+            (list_of_param_assignments
+              (param_assignment
+                (simple_identifier)
+                (constant_param_expression
+                  (constant_mintypmax_expression
+                    (constant_expression
+                      (constant_primary
+                        (primary_literal
+                          (integral_number
+                            (decimal_number
+                              (unsigned_number)))))))))))))
+      (list_of_port_declarations
+        (ansi_port_declaration
+          (net_port_header
+            (port_direction))
+          (simple_identifier))
+        (conditional_compilation_directive
+          (ifdef_condition
+            (simple_identifier)))
+        (ansi_port_declaration
+          (net_port_header
+            (port_direction))
+          (simple_identifier))
+        (conditional_compilation_directive)))
+    (module_instantiation
+      (simple_identifier)
+      (parameter_value_assignment
+        (list_of_parameter_value_assignments
+          (named_parameter_assignment
+            (simple_identifier)
+            (param_expression
+              (mintypmax_expression
+                (expression
+                  (primary
+                    (primary_literal
+                      (integral_number
+                        (decimal_number
+                          (unsigned_number)))))))))
+          (conditional_compilation_directive
+            (ifdef_condition
+              (simple_identifier)))
+          (named_parameter_assignment
+            (simple_identifier))
+          (conditional_compilation_directive)))
+      (hierarchical_instance
+        (name_of_instance
+          (simple_identifier))
+        (list_of_port_connections
+          (named_port_connection
+            (simple_identifier)
+            (expression
+              (primary
+                (hierarchical_identifier
+                  (simple_identifier)))))
+          (conditional_compilation_directive
+            (ifdef_condition
+              (simple_identifier)))
+          (named_port_connection
+            (simple_identifier)
+            (expression
+              (primary
+                (hierarchical_identifier
+                  (simple_identifier)))))
+          (conditional_compilation_directive)
+          (named_port_connection
+            (simple_identifier)
+            (expression
+              (primary
+                (hierarchical_identifier
+                  (simple_identifier))))))))
+    (module_instantiation
+      (simple_identifier)
+      (hierarchical_instance
+        (name_of_instance
+          (simple_identifier))
+        (list_of_port_connections
+          (ordered_port_connection
+            (expression
+              (primary
+                (hierarchical_identifier
+                  (simple_identifier)))))
+          (ordered_port_connection
+            (expression
+              (primary
+                (hierarchical_identifier
+                  (simple_identifier))))))))))
+
+================================================================================
+Explicit and concatenated ports
+================================================================================
+
+module m(a, .y(acc), {b, c}, .z({d, e}));
+endmodule
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (module_declaration
+    (module_nonansi_header
+      (module_keyword)
+      (simple_identifier)
+      (list_of_ports
+        (port
+          (simple_identifier))
+        (port
+          (simple_identifier)
+          (port_reference
+            (simple_identifier)))
+        (port
+          (port_reference
+            (simple_identifier))
+          (port_reference
+            (simple_identifier)))
+        (port
+          (simple_identifier)
+          (port_reference
+            (simple_identifier))
+          (port_reference
+            (simple_identifier)))))))
+
+================================================================================
+Pull strengths, width check and delayed data
+================================================================================
+
+module m;
+  pullup (weak1) (n);
+  specify
+    $width(posedge clk, 1);
+    $setuphold(posedge clk, d, 1, 1, , , , , dd[2]);
+  endspecify
+endmodule
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (module_declaration
+    (module_ansi_header
+      (module_keyword)
+      (simple_identifier))
+    (gate_instantiation
+      (pullup_strength
+        (strength1))
+      (pull_gate_instance
+        (output_terminal
+          (net_lvalue
+            (simple_identifier)))))
+    (specify_block
+      (specify_item
+        (system_timing_check
+          ($width_timing_check
+            (controlled_reference_event
+              (controlled_timing_check_event
+                (timing_check_event_control)
+                (specify_input_terminal_descriptor
+                  (simple_identifier))))
+            (timing_check_limit
+              (expression
+                (primary
+                  (primary_literal
+                    (integral_number
+                      (decimal_number
+                        (unsigned_number))))))))))
+      (specify_item
+        (system_timing_check
+          ($setuphold_timing_check
+            (reference_event
+              (timing_check_event
+                (timing_check_event_control)
+                (specify_input_terminal_descriptor
+                  (simple_identifier))))
+            (data_event
+              (timing_check_event
+                (specify_input_terminal_descriptor
+                  (simple_identifier))))
+            (timing_check_limit
+              (expression
+                (primary
+                  (primary_literal
+                    (integral_number
+                      (decimal_number
+                        (unsigned_number)))))))
+            (timing_check_limit
+              (expression
+                (primary
+                  (primary_literal
+                    (integral_number
+                      (decimal_number
+                        (unsigned_number)))))))
+            (delayed_data
+              (simple_identifier)
+              (constant_mintypmax_expression
+                (constant_expression
+                  (constant_primary
+                    (primary_literal
+                      (integral_number
+                        (decimal_number
+                          (unsigned_number))))))))))))))
+
+================================================================================
+Extern lifetimes, scoped events and cross members
+================================================================================
+
+class c;
+  extern virtual task automatic clear(int channel);
+  import_t t;
+  constraint q {
+    foreach (v[i]) {
+      solve mode before v[i];
+    }
+  }
+  covergroup cg;
+    x: cross cfg.mode, kind;
+  endgroup
+  task run();
+    -> pkg::done;
+  endtask
+endclass
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (class_declaration
+    (simple_identifier)
+    (class_item
+      (class_method
+        (method_qualifier)
+        (task_prototype
+          (lifetime)
+          (simple_identifier)
+          (tf_port_list
+            (tf_port_item
+              (data_type_or_implicit
+                (data_type
+                  (integer_atom_type)))
+              (simple_identifier))))))
+    (class_item
+      (class_property
+        (data_declaration
+          (data_type_or_implicit
+            (data_type
+              (simple_identifier)))
+          (list_of_variable_decl_assignments
+            (variable_decl_assignment
+              (simple_identifier))))))
+    (class_item
+      (constraint_declaration
+        (simple_identifier)
+        (constraint_block
+          (constraint_block_item
+            (constraint_expression
+              (hierarchical_identifier
+                (simple_identifier))
+              (loop_variables
+                (simple_identifier))
+              (constraint_set
+                (constraint_expression
+                  (solve_before
+                    (solve_before_list
+                      (constraint_primary
+                        (hierarchical_identifier
+                          (simple_identifier))))
+                    (solve_before_list
+                      (constraint_primary
+                        (hierarchical_identifier
+                          (simple_identifier))
+                        (select
+                          (bit_select
+                            (expression
+                              (primary
+                                (hierarchical_identifier
+                                  (simple_identifier))))))))))))))))
+    (class_item
+      (covergroup_declaration
+        (simple_identifier)
+        (coverage_spec_or_option
+          (cover_cross
+            (simple_identifier)
+            (list_of_cross_items
+              (simple_identifier)
+              (simple_identifier)
+              (simple_identifier))
+            (cross_body)))))
+    (class_item
+      (class_method
+        (task_declaration
+          (task_body_declaration
+            (simple_identifier)
+            (statement_or_null
+              (statement
+                (statement_item
+                  (event_trigger
+                    (package_scope
+                      (simple_identifier))
+                    (hierarchical_identifier
+                      (simple_identifier))))))))))))
+
+================================================================================
+Escaped DPI name and parameter override without parentheses
+================================================================================
+
+module m;
+  import "DPI-C" \t = function int get_time();
+  bind top checker_m #(.A, .B) i_chk (.*);
+endmodule
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (module_declaration
+    (module_ansi_header
+      (module_keyword)
+      (simple_identifier))
+    (dpi_import_export
+      (dpi_spec_string)
+      (escaped_identifier)
+      (dpi_function_proto
+        (function_prototype
+          (data_type_or_void
+            (data_type
+              (integer_atom_type)))
+          (simple_identifier))))
+    (bind_directive
+      (bind_target_scope
+        (simple_identifier))
+      (module_instantiation
+        (simple_identifier)
+        (parameter_value_assignment
+          (list_of_parameter_value_assignments
+            (named_parameter_assignment
+              (simple_identifier))
+            (named_parameter_assignment
+              (simple_identifier))))
+        (hierarchical_instance
+          (name_of_instance
+            (simple_identifier))
+          (list_of_port_connections
+            (named_port_connection)))))))

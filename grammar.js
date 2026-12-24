@@ -179,6 +179,12 @@ function paren_expr(expr) {
   return prec.left(PREC.PARENTHESIS, seq("(", expr, ")"));
 }
 
+// A comma-separated list whose entries may be guarded by "`ifdef", before or after the comma.
+function guardedCommaSep1($, rule) {
+  const guard = repeat($._directives);
+  return seq(guard, rule, repeat(seq(guard, ",", guard, rule)), guard);
+}
+
 const rules = {
   source_file: ($) => repeat($._description),
 
@@ -429,7 +435,7 @@ const rules = {
       "(",
       optchoice(
         seq($.list_of_param_assignments, repseq(",", $.parameter_port_declaration)),
-        commaSep1($.parameter_port_declaration),
+        guardedCommaSep1($, $.parameter_port_declaration),
       ),
       ")",
     ),
@@ -442,16 +448,18 @@ const rules = {
       $.type_parameter_declaration,
     ),
 
-  list_of_ports: ($) => seq("(", commaSep(alias($.port_reference, $.port)), ")"),
+  list_of_ports: ($) =>
+    seq("(", commaSep(choice(alias($.port_reference, $.port), alias($._explicit_port, $.port))), ")"),
+
+  // ".y(acc)" and "{b, c}" in a Verilog-1995 port list.
+  _explicit_port: ($) =>
+    choice(
+      seq("{", commaSep1($.port_reference), "}"),
+      seq(".", $.port_identifier, "(", optional($._port_expression), ")"),
+    ),
 
   list_of_port_declarations: ($) =>
-    seq(
-      "(",
-      commaSep(
-        seq(optional($.conditional_compilation_directive), repeat($.attribute_instance), $.ansi_port_declaration),
-      ),
-      ")",
-    ),
+    seq("(", optional(guardedCommaSep1($, seq(repeat($.attribute_instance), $.ansi_port_declaration))), ")"),
 
   port_declaration: ($) =>
     seq(
@@ -511,7 +519,12 @@ const rules = {
 
   severity_system_task: ($) =>
     choice(
-      seq("$fatal", optseq("(", optseq($.finish_number, ","), optional($.list_of_arguments), ")"), ";"),
+      // The finish number is also an ordinary first argument: "$fatal(1);" has no comma after it.
+      seq(
+        "$fatal",
+        optseq("(", optchoice(seq($.finish_number, optseq(",", $.list_of_arguments)), $.list_of_arguments), ")"),
+        ";",
+      ),
       seq(choice("$error", "$warning", "$info"), optseq("(", optional($.list_of_arguments), ")"), ";"),
     ),
 
@@ -863,12 +876,7 @@ const rules = {
 
   constraint_block: ($) => seq("{", repeat($.constraint_block_item), "}"),
 
-  constraint_block_item: ($) =>
-    choice(
-      seq("solve", $.solve_before_list, "before", $.solve_before_list, ";"),
-      $.constraint_expression,
-      prec.dynamic(-1, $._directives),
-    ),
+  constraint_block_item: ($) => choice($.constraint_expression, prec.dynamic(-1, $._directives)),
 
   solve_before_list: ($) => commaSep1($.constraint_primary),
 
@@ -890,14 +898,17 @@ const rules = {
         "foreach",
         "(",
         $.ps_or_hierarchical_array_identifier,
-        "[",
-        optional($.loop_variables),
-        "]",
+        // Tools also accept one bracket pair per dimension: "a[i][j]".
+        repeat1(seq("[", optional($.loop_variables), "]")),
         ")",
         $.constraint_set,
       ),
       seq("disable", "soft", $.constraint_primary, ";"),
+      // Not in the standard inside a set, but tools accept it in "foreach" and "if".
+      $.solve_before,
     ),
+
+  solve_before: ($) => seq("solve", $.solve_before_list, "before", $.solve_before_list, ";"),
 
   uniqueness_constraint: ($) => seq("unique", "{", $.range_list, "}"),
 
@@ -1098,6 +1109,8 @@ const rules = {
           field("type_name", $.type_identifier),
         ),
         seq(optional($._forward_type), field("type_name", $.type_identifier)),
+        // A macro may build the type: "typedef `REQ_T(Cfg) req_t;".
+        seq($.text_macro_usage, field("type_name", $.type_identifier)),
       ),
       ";",
     ),
@@ -1466,6 +1479,7 @@ const rules = {
     seq(
       "function",
       optional($.dynamic_override_specifiers),
+      optional($.lifetime),
       $.data_type_or_void,
       field("name", $.function_identifier),
       optseq("(", optional($.tf_port_list), ")"),
@@ -1479,17 +1493,21 @@ const rules = {
         choice(
           seq(
             optional($.dpi_function_import_property),
-            optseq(field("c_name", $.c_identifier), "="),
+            optseq(field("c_name", choice($.c_identifier, $.escaped_identifier)), "="),
             $.dpi_function_proto,
           ),
-          seq(optional($.dpi_task_import_property), optseq(field("c_name", $.c_identifier), "="), $.dpi_task_proto),
+          seq(
+            optional($.dpi_task_import_property),
+            optseq(field("c_name", choice($.c_identifier, $.escaped_identifier)), "="),
+            $.dpi_task_proto,
+          ),
         ),
         ";",
       ),
       seq(
         "export",
         $.dpi_spec_string,
-        optseq(field("c_name", $.c_identifier), "="),
+        optseq(field("c_name", choice($.c_identifier, $.escaped_identifier)), "="),
         choice(seq("function", field("name", $.function_identifier)), seq("task", field("name", $.task_identifier))),
         ";",
       ),
@@ -1554,6 +1572,7 @@ const rules = {
     seq(
       "task",
       optional($.dynamic_override_specifiers),
+      optional($.lifetime),
       field("name", $.task_identifier),
       optseq("(", optional($.tf_port_list), ")"),
     ),
@@ -1929,7 +1948,13 @@ const rules = {
 
   list_of_cross_items: ($) => seq($._cross_item, ",", commaSep1($._cross_item)),
 
-  _cross_item: ($) => choice($.cover_point_identifier, $.variable_identifier),
+  // Tools accept a member as a cross item: "cross a.b, c".
+  _cross_item: ($) =>
+    choice(
+      $.cover_point_identifier,
+      $.variable_identifier,
+      seq($.variable_identifier, repeat1(seq(".", $.member_identifier))),
+    ),
 
   cross_body: ($) => choice(seq("{", repeat($.cross_body_item), "}"), ";"),
 
@@ -2081,9 +2106,9 @@ const rules = {
 
   pullup_strength: ($) =>
     choice(
-      seq(",", $.strength0, ",", $.strength1, ")"),
-      seq(",", $.strength1, ",", $.strength0, ")"),
-      seq(",", $.strength1, ")"),
+      seq("(", $.strength0, ",", $.strength1, ")"),
+      seq("(", $.strength1, ",", $.strength0, ")"),
+      seq("(", $.strength1, ")"),
     ),
 
   enable_terminal: ($) => $.expression,
@@ -2114,7 +2139,8 @@ const rules = {
 
   module_instantiation: ($) =>
     seq(
-      field("instance_type", $.module_identifier),
+      // A macro may name the module: "`REGS regs (...);".
+      field("instance_type", choice($.module_identifier, $.text_macro_usage)),
       optional($.parameter_value_assignment),
       commaSep1($.hierarchical_instance),
       ";",
@@ -2125,13 +2151,13 @@ const rules = {
   list_of_parameter_value_assignments: ($) =>
     choice(
       seq(choice(",", $.ordered_parameter_assignment), repeat(choice(",", seq(",", $.ordered_parameter_assignment)))),
-      commaSep1($.named_parameter_assignment),
+      guardedCommaSep1($, $.named_parameter_assignment),
     ),
 
   ordered_parameter_assignment: ($) => $.param_expression,
 
-  named_parameter_assignment: ($) =>
-    seq(optional($._directives), ".", $.parameter_identifier, "(", optional($.param_expression), ")"),
+  // Tools accept ".NAME" alone, like the implicit form of a port connection.
+  named_parameter_assignment: ($) => seq(".", $.parameter_identifier, optseq("(", optional($.param_expression), ")")),
 
   hierarchical_instance: ($) =>
     prec("hierarchical_instance", seq($.name_of_instance, "(", optional($.list_of_port_connections), ")")),
@@ -2140,8 +2166,10 @@ const rules = {
 
   list_of_port_connections: ($) =>
     choice(
-      seq(choice(",", $.ordered_port_connection), repeat(choice(",", seq(",", $.ordered_port_connection)))),
-      commaSep1($.named_port_connection),
+      // Any position may be left empty, the first included: "(, a)".
+      seq($.ordered_port_connection, repeat(seq(",", optional($.ordered_port_connection)))),
+      repeat1(seq(",", optional($.ordered_port_connection))),
+      guardedCommaSep1($, $.named_port_connection),
     ),
 
   ordered_port_connection: ($) => seq(repeat($.attribute_instance), $.expression),
@@ -2150,12 +2178,7 @@ const rules = {
     seq(
       repeat($.attribute_instance),
       choice(
-        seq(
-          repeat($._directives),
-          ".",
-          field("port_name", $.port_identifier),
-          optseq("(", optional(field("connection", $.expression)), ")"),
-        ),
+        seq(".", field("port_name", $.port_identifier), optseq("(", optional(field("connection", $.expression)), ")")),
         ".*",
       ),
     ),
@@ -2493,8 +2516,15 @@ const rules = {
 
   event_trigger: ($) =>
     choice(
-      seq("->", $.hierarchical_event_identifier, optional($.nonrange_select), ";"),
-      seq("->>", optional($.delay_or_event_control), $.hierarchical_event_identifier, optional($.nonrange_select), ";"),
+      seq("->", optional($.package_scope), $.hierarchical_event_identifier, optional($.nonrange_select), ";"),
+      seq(
+        "->>",
+        optional($.delay_or_event_control),
+        optional($.package_scope),
+        $.hierarchical_event_identifier,
+        optional($.nonrange_select),
+        ";",
+      ),
     ),
 
   disable_statement: ($) =>
@@ -2666,11 +2696,10 @@ const rules = {
         "foreach",
         "(",
         $.ps_or_hierarchical_array_identifier,
-        "[",
-        optional($.loop_variables),
-        "]",
+        // Tools also accept one bracket pair per dimension: "a[i][j]".
+        repeat1(seq("[", optional($.loop_variables), "]")),
         ")",
-        $.statement,
+        choice($.statement, ";"),
       ),
     ),
 
@@ -3232,9 +3261,7 @@ const rules = {
       $.controlled_reference_event,
       ",",
       $.timing_check_limit,
-      ",",
-      $.threshold,
-      optseq(",", optional($.notifier)),
+      optseq(",", $.threshold, optseq(",", optional($.notifier))),
       ")",
       ";",
     ),
@@ -3259,9 +3286,9 @@ const rules = {
 
   data_event: ($) => $.timing_check_event,
 
-  delayed_data: ($) => seq($.terminal_identifier, optional($.constant_mintypmax_expression)),
+  delayed_data: ($) => seq($.terminal_identifier, optseq("[", $.constant_mintypmax_expression, "]")),
 
-  delayed_reference: ($) => seq($.terminal_identifier, optional($.constant_mintypmax_expression)),
+  delayed_reference: ($) => seq($.terminal_identifier, optseq("[", $.constant_mintypmax_expression, "]")),
 
   end_edge_offset: ($) => $.mintypmax_expression,
 
@@ -3689,9 +3716,11 @@ const rules = {
   primary_literal: ($) =>
     choice($._number, $.time_literal, $.unbased_unsized_literal, $.string_literal, $.file_or_line_compiler_directive),
 
-  time_literal: ($) => seq(choice($.unsigned_number, $.fixed_point_number), $.time_unit),
+  // Seconds are one token, so that "#5 s = 1;" assigns to a signal named "s".
+  time_literal: ($) =>
+    choice(seq(choice($.unsigned_number, $.fixed_point_number), $.time_unit), token(/[0-9][0-9_]*(\.[0-9][0-9_]*)?s/)),
 
-  time_unit: ($) => choice("s", "ms", "us", "ns", "ps", "fs"),
+  time_unit: ($) => choice("ms", "us", "ns", "ps", "fs"),
 
   implicit_class_handle: ($) => prec("implicit_class_handle", choice(seq("this", optseq(".", "super")), "super")),
 
@@ -3817,7 +3846,10 @@ const rules = {
 
   _number: ($) => choice($.integral_number, $.real_number),
 
-  integral_number: ($) => choice($.decimal_number, $.octal_number, $.binary_number, $.hex_number),
+  integral_number: ($) => choice($.decimal_number, $.octal_number, $.binary_number, $.hex_number, $.macro_sized_number),
+
+  // "`WIDTH'h1": one token, because a macro size would otherwise conflict with every macro usage.
+  macro_sized_number: ($) => token(/`[a-zA-Z_][a-zA-Z0-9_$]*'[sS]?[bBoOdDhH][0-9a-fA-F_xXzZ?]+/),
 
   decimal_number: ($) =>
     prec(
@@ -3836,12 +3868,25 @@ const rules = {
     ),
 
   binary_number: ($) =>
-    seq(field("size", optional($._size)), field("base", $.binary_base), field("value", $.binary_value)),
+    seq(
+      field("size", optional($._size)),
+      field("base", $.binary_base),
+      field("value", choice($.binary_value, $.text_macro_usage)),
+    ),
 
   octal_number: ($) =>
-    seq(field("size", optional($._size)), field("base", $.octal_base), field("value", $.octal_value)),
+    seq(
+      field("size", optional($._size)),
+      field("base", $.octal_base),
+      field("value", choice($.octal_value, $.text_macro_usage)),
+    ),
 
-  hex_number: ($) => seq(field("size", optional($._size)), field("base", $.hex_base), field("value", $.hex_value)),
+  hex_number: ($) =>
+    seq(
+      field("size", optional($._size)),
+      field("base", $.hex_base),
+      field("value", choice($.hex_value, $.text_macro_usage)),
+    ),
 
   sign: ($) => token(choice("+", "-")),
 
@@ -4354,11 +4399,31 @@ const rules = {
   actual_argument: ($) =>
     choice(
       $.param_expression,
+      $.macro_property,
       $.constraint_block,
       repseq1($.constraint_block_item, optional(";")),
       $._macro_arg_keywords,
       ";",
     ),
+
+  // Assertion macros take a property. Only the forms that are not also expressions are listed:
+  // the whole property_expr would conflict with param_expression. ~keep
+  macro_property: ($) =>
+    prec.right(
+      choice(
+        seq($._macro_sequence, choice("|->", "|=>", "#-#", "#=#"), $.property_expr),
+        seq($.expression, $._boolean_abbrev),
+        seq($.expression, optional($._boolean_abbrev), repseq1($._macro_sequence_operator, $._macro_sequence_item)),
+        seq($.cycle_delay_range, $.property_expr),
+        seq("(", $.macro_property, ")"),
+      ),
+    ),
+
+  _macro_sequence: ($) => seq($._macro_sequence_item, repseq($._macro_sequence_operator, $._macro_sequence_item)),
+
+  _macro_sequence_item: ($) => seq($.expression, optional($._boolean_abbrev)),
+
+  _macro_sequence_operator: ($) => choice($.cycle_delay_range, "and", "or"),
 
   undefine_compiler_directive: ($) => seq("`undef", $._text_macro_identifier),
 
@@ -4987,6 +5052,15 @@ module.exports = grammar({
   ],
 
   conflicts: ($) => [
+    [$.data_type, $.class_type, $.param_assignment],
+    [$.port_reference, $.constant_primary, $.hierarchical_identifier],
+    [$.port_reference, $.class_type, $.tf_call, $.constant_primary, $.hierarchical_identifier],
+    [$.port_reference, $.hierarchical_identifier],
+    [$.port_reference, $.class_type, $.tf_call, $.hierarchical_identifier],
+    [$._explicit_port, $.ansi_port_declaration],
+    [$.macro_property, $._macro_sequence_item],
+    [$.list_of_port_connections, $._directives],
+    [$._directives, $.module_instantiation],
     [$.list_of_param_assignments],
 
     [$.list_of_type_assignments],

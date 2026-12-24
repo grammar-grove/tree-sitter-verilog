@@ -407,6 +407,10 @@
           "named": true
         },
         {
+          "type": "macro_property",
+          "named": true
+        },
+        {
           "type": "param_expression",
           "named": true
         }
@@ -927,6 +931,10 @@
         "types": [
           {
             "type": "binary_value",
+            "named": true
+          },
+          {
+            "type": "text_macro_usage",
             "named": true
           }
         ]
@@ -3410,7 +3418,7 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": true,
+      "multiple": false,
       "required": true,
       "types": [
         {
@@ -3463,10 +3471,6 @@
         },
         {
           "type": "resetall_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "solve_before_list",
           "named": true
         },
         {
@@ -3565,6 +3569,10 @@
         },
         {
           "type": "package_scope",
+          "named": true
+        },
+        {
+          "type": "solve_before",
           "named": true
         },
         {
@@ -4915,6 +4923,10 @@
           {
             "type": "c_identifier",
             "named": true
+          },
+          {
+            "type": "escaped_identifier",
+            "named": true
           }
         ]
       },
@@ -5387,6 +5399,10 @@
         },
         {
           "type": "nonrange_select",
+          "named": true
+        },
+        {
+          "type": "package_scope",
           "named": true
         }
       ]
@@ -5978,6 +5994,10 @@
         },
         {
           "type": "dynamic_override_specifiers",
+          "named": true
+        },
+        {
+          "type": "lifetime",
           "named": true
         },
         {
@@ -6747,6 +6767,10 @@
           {
             "type": "hex_value",
             "named": true
+          },
+          {
+            "type": "text_macro_usage",
+            "named": true
           }
         ]
       }
@@ -7234,6 +7258,10 @@
           "named": true
         },
         {
+          "type": "macro_sized_number",
+          "named": true
+        },
+        {
           "type": "octal_number",
           "named": true
         }
@@ -7697,6 +7725,10 @@
           },
           {
             "type": "simple_identifier",
+            "named": true
+          },
+          {
+            "type": "text_macro_usage",
             "named": true
           }
         ]
@@ -8538,11 +8570,83 @@
       "required": false,
       "types": [
         {
+          "type": "celldefine_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation_directive",
+          "named": true
+        },
+        {
+          "type": "default_nettype_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "endcelldefine_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "endkeywords_directive",
+          "named": true
+        },
+        {
+          "type": "file_or_line_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "include_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "keywords_directive",
+          "named": true
+        },
+        {
+          "type": "line_compiler_directive",
+          "named": true
+        },
+        {
           "type": "named_parameter_assignment",
           "named": true
         },
         {
+          "type": "nounconnected_drive_compiler_directive",
+          "named": true
+        },
+        {
           "type": "ordered_parameter_assignment",
+          "named": true
+        },
+        {
+          "type": "pragma",
+          "named": true
+        },
+        {
+          "type": "resetall_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "text_macro_definition",
+          "named": true
+        },
+        {
+          "type": "text_macro_usage",
+          "named": true
+        },
+        {
+          "type": "timescale_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "unconnected_drive_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "undefine_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "undefineall_compiler_directive",
           "named": true
         }
       ]
@@ -8602,11 +8706,83 @@
       "required": false,
       "types": [
         {
+          "type": "celldefine_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation_directive",
+          "named": true
+        },
+        {
+          "type": "default_nettype_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "endcelldefine_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "endkeywords_directive",
+          "named": true
+        },
+        {
+          "type": "file_or_line_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "include_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "keywords_directive",
+          "named": true
+        },
+        {
+          "type": "line_compiler_directive",
+          "named": true
+        },
+        {
           "type": "named_port_connection",
           "named": true
         },
         {
+          "type": "nounconnected_drive_compiler_directive",
+          "named": true
+        },
+        {
           "type": "ordered_port_connection",
+          "named": true
+        },
+        {
+          "type": "pragma",
+          "named": true
+        },
+        {
+          "type": "resetall_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "text_macro_definition",
+          "named": true
+        },
+        {
+          "type": "text_macro_usage",
+          "named": true
+        },
+        {
+          "type": "timescale_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "unconnected_drive_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "undefine_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "undefineall_compiler_directive",
           "named": true
         }
       ]
@@ -8629,7 +8805,75 @@
           "named": true
         },
         {
+          "type": "celldefine_compiler_directive",
+          "named": true
+        },
+        {
           "type": "conditional_compilation_directive",
+          "named": true
+        },
+        {
+          "type": "default_nettype_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "endcelldefine_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "endkeywords_directive",
+          "named": true
+        },
+        {
+          "type": "file_or_line_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "include_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "keywords_directive",
+          "named": true
+        },
+        {
+          "type": "line_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "nounconnected_drive_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "pragma",
+          "named": true
+        },
+        {
+          "type": "resetall_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "text_macro_definition",
+          "named": true
+        },
+        {
+          "type": "text_macro_usage",
+          "named": true
+        },
+        {
+          "type": "timescale_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "unconnected_drive_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "undefine_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "undefineall_compiler_directive",
           "named": true
         }
       ]
@@ -8980,6 +9224,45 @@
         },
         {
           "type": "simple_identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "macro_property",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "consecutive_repetition",
+          "named": true
+        },
+        {
+          "type": "cycle_delay_range",
+          "named": true
+        },
+        {
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "goto_repetition",
+          "named": true
+        },
+        {
+          "type": "macro_property",
+          "named": true
+        },
+        {
+          "type": "non_consecutive_repetition",
+          "named": true
+        },
+        {
+          "type": "property_expr",
           "named": true
         }
       ]
@@ -9657,6 +9940,10 @@
           },
           {
             "type": "simple_identifier",
+            "named": true
+          },
+          {
+            "type": "text_macro_usage",
             "named": true
           }
         ]
@@ -10488,47 +10775,7 @@
       "required": true,
       "types": [
         {
-          "type": "celldefine_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation_directive",
-          "named": true
-        },
-        {
-          "type": "default_nettype_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "endcelldefine_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "endkeywords_directive",
-          "named": true
-        },
-        {
           "type": "escaped_identifier",
-          "named": true
-        },
-        {
-          "type": "file_or_line_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "include_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "keywords_directive",
-          "named": true
-        },
-        {
-          "type": "line_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "nounconnected_drive_compiler_directive",
           "named": true
         },
         {
@@ -10536,39 +10783,7 @@
           "named": true
         },
         {
-          "type": "pragma",
-          "named": true
-        },
-        {
-          "type": "resetall_compiler_directive",
-          "named": true
-        },
-        {
           "type": "simple_identifier",
-          "named": true
-        },
-        {
-          "type": "text_macro_definition",
-          "named": true
-        },
-        {
-          "type": "text_macro_usage",
-          "named": true
-        },
-        {
-          "type": "timescale_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "unconnected_drive_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "undefine_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "undefineall_compiler_directive",
           "named": true
         }
       ]
@@ -10609,78 +10824,6 @@
       "types": [
         {
           "type": "attribute_instance",
-          "named": true
-        },
-        {
-          "type": "celldefine_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "conditional_compilation_directive",
-          "named": true
-        },
-        {
-          "type": "default_nettype_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "endcelldefine_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "endkeywords_directive",
-          "named": true
-        },
-        {
-          "type": "file_or_line_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "include_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "keywords_directive",
-          "named": true
-        },
-        {
-          "type": "line_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "nounconnected_drive_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "pragma",
-          "named": true
-        },
-        {
-          "type": "resetall_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "text_macro_definition",
-          "named": true
-        },
-        {
-          "type": "text_macro_usage",
-          "named": true
-        },
-        {
-          "type": "timescale_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "unconnected_drive_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "undefine_compiler_directive",
-          "named": true
-        },
-        {
-          "type": "undefineall_compiler_directive",
           "named": true
         }
       ]
@@ -11134,6 +11277,10 @@
         "types": [
           {
             "type": "octal_value",
+            "named": true
+          },
+          {
+            "type": "text_macro_usage",
             "named": true
           }
         ]
@@ -11787,11 +11934,83 @@
       "required": false,
       "types": [
         {
+          "type": "celldefine_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "conditional_compilation_directive",
+          "named": true
+        },
+        {
+          "type": "default_nettype_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "endcelldefine_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "endkeywords_directive",
+          "named": true
+        },
+        {
+          "type": "file_or_line_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "include_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "keywords_directive",
+          "named": true
+        },
+        {
+          "type": "line_compiler_directive",
+          "named": true
+        },
+        {
           "type": "list_of_param_assignments",
           "named": true
         },
         {
+          "type": "nounconnected_drive_compiler_directive",
+          "named": true
+        },
+        {
           "type": "parameter_port_declaration",
+          "named": true
+        },
+        {
+          "type": "pragma",
+          "named": true
+        },
+        {
+          "type": "resetall_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "text_macro_definition",
+          "named": true
+        },
+        {
+          "type": "text_macro_usage",
+          "named": true
+        },
+        {
+          "type": "timescale_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "unconnected_drive_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "undefine_compiler_directive",
+          "named": true
+        },
+        {
+          "type": "undefineall_compiler_directive",
           "named": true
         }
       ]
@@ -11981,6 +12200,10 @@
           "named": true
         },
         {
+          "type": "port_reference",
+          "named": true
+        },
+        {
           "type": "simple_identifier",
           "named": true
         }
@@ -12026,6 +12249,29 @@
     "type": "port_direction",
     "named": true,
     "fields": {}
+  },
+  {
+    "type": "port_reference",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "constant_select",
+          "named": true
+        },
+        {
+          "type": "escaped_identifier",
+          "named": true
+        },
+        {
+          "type": "simple_identifier",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "pragma",
@@ -12596,6 +12842,10 @@
           },
           {
             "type": "simple_identifier",
+            "named": true
+          },
+          {
+            "type": "text_macro_usage",
             "named": true
           }
         ]
@@ -14429,6 +14679,21 @@
     }
   },
   {
+    "type": "solve_before",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "solve_before_list",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "solve_before_list",
     "named": true,
     "fields": {},
@@ -15618,6 +15883,10 @@
           "named": true
         },
         {
+          "type": "lifetime",
+          "named": true
+        },
+        {
           "type": "tf_port_list",
           "named": true
         }
@@ -15871,7 +16140,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "fixed_point_number",
@@ -16207,6 +16476,10 @@
         },
         {
           "type": "simple_identifier",
+          "named": true
+        },
+        {
+          "type": "text_macro_usage",
           "named": true
         },
         {
@@ -18201,6 +18474,10 @@
     "named": false
   },
   {
+    "type": "macro_sized_number",
+    "named": true
+  },
+  {
     "type": "macro_text",
     "named": true
   },
@@ -18539,10 +18816,6 @@
   },
   {
     "type": "rtranif1",
-    "named": false
-  },
-  {
-    "type": "s",
     "named": false
   },
   {

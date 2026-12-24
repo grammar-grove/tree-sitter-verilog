@@ -24,6 +24,6 @@
 
 (module_instantiation instance_type: (simple_identifier) @name) @reference.module
 
-(tf_call (hierarchical_identifier (simple_identifier) @name)) @reference.call
+(tf_call (hierarchical_identifier (simple_identifier) @name .)) @reference.call
 (method_call_body name: (simple_identifier) @name) @reference.call
 (text_macro_usage (simple_identifier) @name) @reference.call

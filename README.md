@@ -14,6 +14,26 @@ The repository is not a fork: upstream changes are applied by hand, never merged
 
 The grammar covers Verilog and SystemVerilog and is named `verilog`, so it links alongside a `systemverilog` parser.
 
+## Known limitations
+
+The grammar parses source as written; it does not run the preprocessor. These give an error:
+
+- Conditional directives that split a construct, such as a declaration header with two variants. Directives between the
+  entries of parameter, port and connection lists parse.
+- A macro that stands for part of a construct, such as `` `WITH (x) `` after a bin, or `` `PORT(a), .b(b) `` in a list.
+- Statements as macro arguments, such as `` `SPIN(wait (done);) ``: accepting them needs many parser conflicts.
+- Include files holding a fragment, such as a bare list of enum names.
+
+Other limits:
+
+- SystemVerilog keywords (`bit`, `ref`, `var`, `local`, `expect` and so on) cannot be identifiers, also in Verilog files.
+- A signal named `ms`, `us`, `ns`, `ps` or `fs` right after a delay reads as a time unit.
+- `restrict(...)` without `property`, `$` in a module name's first position, an attribute between a function name and its
+  arguments, a hierarchical delay such as `#cfg.delay`, and operator pairs outside the standard (`~ |a`, `a ~& b`) are not
+  accepted.
+- `$setup` and `$hold` limits and conditions outside the standard (`0:0:0`, `1'bx`) are not accepted.
+- Verilog-AMS is not covered.
+
 ## Use
 
 This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which

@@ -1,0 +1,209 @@
+=============
+Specify block
+=============
+module cell_d(input d, ck, output q);
+  specify
+    specparam tpd = 1.5;
+    (ck => q) = (tpd, tpd);
+    (d *> q) = 2;
+    $setup(d, posedge ck, 3);
+    $hold(posedge ck, d, 1);
+  endspecify
+endmodule
+
+---
+
+(source_file
+  (module_declaration
+    (module_ansi_header
+      (module_keyword)
+      (simple_identifier)
+      (list_of_port_declarations
+        (ansi_port_declaration
+          (net_port_header
+            (port_direction))
+          (simple_identifier))
+        (ansi_port_declaration
+          (simple_identifier))
+        (ansi_port_declaration
+          (net_port_header
+            (port_direction))
+          (simple_identifier))))
+    (specify_block
+      (specify_item
+        (specparam_declaration
+          (list_of_specparam_assignments
+            (specparam_assignment
+              (simple_identifier)
+              (constant_mintypmax_expression
+                (constant_expression
+                  (constant_primary
+                    (primary_literal
+                      (real_number
+                        (fixed_point_number))))))))))
+      (specify_item
+        (path_declaration
+          (simple_path_declaration
+            (parallel_path_description
+              (specify_input_terminal_descriptor
+                (simple_identifier))
+              (specify_output_terminal_descriptor
+                (simple_identifier)))
+            (path_delay_value
+              (list_of_path_delay_expressions
+                (path_delay_expression
+                  (constant_mintypmax_expression
+                    (constant_expression
+                      (constant_primary
+                        (simple_identifier)))))
+                (path_delay_expression
+                  (constant_mintypmax_expression
+                    (constant_expression
+                      (constant_primary
+                        (simple_identifier))))))))))
+      (specify_item
+        (path_declaration
+          (simple_path_declaration
+            (full_path_description
+              (list_of_path_inputs
+                (specify_input_terminal_descriptor
+                  (simple_identifier)))
+              (list_of_path_outputs
+                (specify_output_terminal_descriptor
+                  (simple_identifier))))
+            (path_delay_value
+              (list_of_path_delay_expressions
+                (path_delay_expression
+                  (constant_mintypmax_expression
+                    (constant_expression
+                      (constant_primary
+                        (primary_literal
+                          (integral_number
+                            (decimal_number
+                              (unsigned_number)))))))))))))
+      (specify_item
+        (system_timing_check
+          ($setup_timing_check
+            (data_event
+              (timing_check_event
+                (specify_input_terminal_descriptor
+                  (simple_identifier))))
+            (reference_event
+              (timing_check_event
+                (timing_check_event_control)
+                (specify_input_terminal_descriptor
+                  (simple_identifier))))
+            (timing_check_limit
+              (expression
+                (primary
+                  (primary_literal
+                    (integral_number
+                      (decimal_number
+                        (unsigned_number))))))))))
+      (specify_item
+        (system_timing_check
+          ($hold_timing_check
+            (reference_event
+              (timing_check_event
+                (timing_check_event_control)
+                (specify_input_terminal_descriptor
+                  (simple_identifier))))
+            (data_event
+              (timing_check_event
+                (specify_input_terminal_descriptor
+                  (simple_identifier))))
+            (timing_check_limit
+              (expression
+                (primary
+                  (primary_literal
+                    (integral_number
+                      (decimal_number
+                        (unsigned_number)))))))))))))
+
+======================
+User defined primitive
+======================
+primitive latch_p (q, en, d);
+  output q;
+  reg q;
+  input en, d;
+  table
+    1 0 : ? : 0;
+    1 1 : ? : 1;
+    0 ? : ? : -;
+  endtable
+endprimitive
+
+---
+
+(source_file
+  (udp_declaration
+    (udp_nonansi_declaration
+      (simple_identifier)
+      (udp_port_list
+        (simple_identifier)
+        (simple_identifier)
+        (simple_identifier)))
+    (udp_port_declaration
+      (udp_output_declaration
+        (simple_identifier)))
+    (udp_port_declaration
+      (udp_reg_declaration
+        (simple_identifier)))
+    (udp_port_declaration
+      (udp_input_declaration
+        (list_of_udp_port_identifiers
+          (simple_identifier)
+          (simple_identifier))))
+    (sequential_body
+      (sequential_entry
+        (level_input_list
+          (level_symbol)
+          (level_symbol))
+        (level_symbol)
+        (next_state
+          (output_symbol)))
+      (sequential_entry
+        (level_input_list
+          (level_symbol)
+          (level_symbol))
+        (level_symbol)
+        (next_state
+          (output_symbol)))
+      (sequential_entry
+        (level_input_list
+          (level_symbol)
+          (level_symbol))
+        (level_symbol)
+        (next_state)))))
+
+=============
+Configuration
+=============
+config cfg_top;
+  design work.top;
+  default liblist gates rtl;
+  instance top.u0 use work.fast;
+endconfig
+
+---
+
+(source_file
+  (config_declaration
+    (simple_identifier)
+    (design_statement
+      (simple_identifier)
+      (simple_identifier))
+    (config_rule_statement
+      (default_clause)
+      (liblist_clause
+        (simple_identifier)
+        (simple_identifier)))
+    (config_rule_statement
+      (inst_clause
+        (inst_name
+          (simple_identifier)
+          (simple_identifier)))
+      (use_clause
+        (simple_identifier)
+        (simple_identifier)))))

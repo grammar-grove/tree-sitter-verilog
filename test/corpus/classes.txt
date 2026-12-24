@@ -1,0 +1,584 @@
+=======================================================
+Class with inheritance, constraints and virtual methods
+=======================================================
+class packet #(type T = int) extends base_item;
+  rand bit [3:0] len;
+  randc bit [1:0] kind;
+  protected T payload[$];
+  static int count;
+
+  constraint c_len { len inside {[1:8]}; kind != 2'b11 -> len > 2; }
+  constraint c_soft { soft len dist {1 := 10, [2:8] :/ 90}; }
+
+  function new(string name = "packet");
+    super.new(name);
+    this.count++;
+  endfunction
+
+  virtual function void print();
+    $display("%s len=%0d", get_name(), len);
+  endfunction
+
+  extern task send(input int delay);
+  pure virtual function int size();
+endclass
+
+task packet::send(input int delay);
+  #delay;
+  assert (this.randomize() with { len == 4; });
+endtask
+
+---
+
+(source_file
+  (class_declaration
+    (simple_identifier)
+    (parameter_port_list
+      (parameter_port_declaration
+        (type_parameter_declaration
+          (list_of_type_assignments
+            (type_assignment
+              (simple_identifier)
+              (data_type
+                (integer_atom_type)))))))
+    (class_type
+      (simple_identifier))
+    (class_item
+      (class_property
+        (random_qualifier)
+        (data_declaration
+          (data_type_or_implicit
+            (data_type
+              (integer_vector_type)
+              (packed_dimension
+                (constant_range
+                  (constant_expression
+                    (constant_primary
+                      (primary_literal
+                        (integral_number
+                          (decimal_number
+                            (unsigned_number))))))
+                  (constant_expression
+                    (constant_primary
+                      (primary_literal
+                        (integral_number
+                          (decimal_number
+                            (unsigned_number))))))))))
+          (list_of_variable_decl_assignments
+            (variable_decl_assignment
+              (simple_identifier))))))
+    (class_item
+      (class_property
+        (random_qualifier)
+        (data_declaration
+          (data_type_or_implicit
+            (data_type
+              (integer_vector_type)
+              (packed_dimension
+                (constant_range
+                  (constant_expression
+                    (constant_primary
+                      (primary_literal
+                        (integral_number
+                          (decimal_number
+                            (unsigned_number))))))
+                  (constant_expression
+                    (constant_primary
+                      (primary_literal
+                        (integral_number
+                          (decimal_number
+                            (unsigned_number))))))))))
+          (list_of_variable_decl_assignments
+            (variable_decl_assignment
+              (simple_identifier))))))
+    (class_item
+      (class_property
+        (class_item_qualifier)
+        (data_declaration
+          (data_type_or_implicit
+            (data_type
+              (simple_identifier)))
+          (list_of_variable_decl_assignments
+            (variable_decl_assignment
+              (simple_identifier)
+              (queue_dimension))))))
+    (class_item
+      (class_property
+        (class_item_qualifier)
+        (data_declaration
+          (data_type_or_implicit
+            (data_type
+              (integer_atom_type)))
+          (list_of_variable_decl_assignments
+            (variable_decl_assignment
+              (simple_identifier))))))
+    (class_item
+      (constraint_declaration
+        (simple_identifier)
+        (constraint_block
+          (constraint_block_item
+            (constraint_expression
+              (expression_or_dist
+                (expression
+                  (inside_expression
+                    (expression
+                      (primary
+                        (hierarchical_identifier
+                          (simple_identifier))))
+                    (range_list
+                      (value_range
+                        (expression
+                          (primary
+                            (primary_literal
+                              (integral_number
+                                (decimal_number
+                                  (unsigned_number))))))
+                        (expression
+                          (primary
+                            (primary_literal
+                              (integral_number
+                                (decimal_number
+                                  (unsigned_number)))))))))))))
+          (constraint_block_item
+            (constraint_expression
+              (expression_or_dist
+                (expression
+                  (expression
+                    (expression
+                      (primary
+                        (hierarchical_identifier
+                          (simple_identifier))))
+                    (expression
+                      (primary
+                        (primary_literal
+                          (integral_number
+                            (binary_number
+                              (unsigned_number)
+                              (binary_base)
+                              (binary_value)))))))
+                  (expression
+                    (expression
+                      (primary
+                        (hierarchical_identifier
+                          (simple_identifier))))
+                    (expression
+                      (primary
+                        (primary_literal
+                          (integral_number
+                            (decimal_number
+                              (unsigned_number))))))))))))))
+    (class_item
+      (constraint_declaration
+        (simple_identifier)
+        (constraint_block
+          (constraint_block_item
+            (constraint_expression
+              (expression_or_dist
+                (expression
+                  (primary
+                    (hierarchical_identifier
+                      (simple_identifier))))
+                (dist_list
+                  (dist_item
+                    (value_range
+                      (expression
+                        (primary
+                          (primary_literal
+                            (integral_number
+                              (decimal_number
+                                (unsigned_number)))))))
+                    (dist_weight
+                      (expression
+                        (primary
+                          (primary_literal
+                            (integral_number
+                              (decimal_number
+                                (unsigned_number))))))))
+                  (dist_item
+                    (value_range
+                      (expression
+                        (primary
+                          (primary_literal
+                            (integral_number
+                              (decimal_number
+                                (unsigned_number))))))
+                      (expression
+                        (primary
+                          (primary_literal
+                            (integral_number
+                              (decimal_number
+                                (unsigned_number)))))))
+                    (dist_weight
+                      (expression
+                        (primary
+                          (primary_literal
+                            (integral_number
+                              (decimal_number
+                                (unsigned_number)))))))))))))))
+    (class_item
+      (class_method
+        (class_constructor_declaration
+          (class_constructor_arg_list
+            (class_constructor_arg
+              (tf_port_item
+                (data_type_or_implicit
+                  (data_type))
+                (simple_identifier)
+                (expression
+                  (primary
+                    (primary_literal
+                      (string_literal
+                        (quoted_string
+                          (quoted_string_item)))))))))
+          (list_of_arguments
+            (expression
+              (primary
+                (hierarchical_identifier
+                  (simple_identifier)))))
+          (function_statement_or_null
+            (function_statement
+              (statement
+                (statement_item
+                  (blocking_assignment
+                    (inc_or_dec_expression
+                      (variable_lvalue
+                        (implicit_class_handle)
+                        (hierarchical_identifier
+                          (simple_identifier)))
+                      (inc_or_dec_operator))))))))))
+    (class_item
+      (class_method
+        (method_qualifier)
+        (function_declaration
+          (function_body_declaration
+            (data_type_or_void)
+            (simple_identifier)
+            (function_statement_or_null
+              (function_statement
+                (statement
+                  (statement_item
+                    (subroutine_call_statement
+                      (subroutine_call
+                        (system_tf_call
+                          (system_tf_identifier)
+                          (list_of_arguments
+                            (expression
+                              (primary
+                                (primary_literal
+                                  (string_literal
+                                    (quoted_string
+                                      (quoted_string_item))))))
+                            (expression
+                              (primary
+                                (function_subroutine_call
+                                  (subroutine_call
+                                    (tf_call
+                                      (hierarchical_identifier
+                                        (simple_identifier)))))))
+                            (expression
+                              (primary
+                                (hierarchical_identifier
+                                  (simple_identifier))))))))))))))))
+    (class_item
+      (class_method
+        (task_prototype
+          (simple_identifier)
+          (tf_port_list
+            (tf_port_item
+              (tf_port_direction
+                (port_direction))
+              (data_type_or_implicit
+                (data_type
+                  (integer_atom_type)))
+              (simple_identifier))))))
+    (class_item
+      (class_method
+        (function_prototype
+          (data_type_or_void
+            (data_type
+              (integer_atom_type)))
+          (simple_identifier)))))
+  (task_declaration
+    (task_body_declaration
+      (class_scope
+        (class_type
+          (simple_identifier)))
+      (simple_identifier)
+      (tf_port_list
+        (tf_port_item
+          (tf_port_direction
+            (port_direction))
+          (data_type_or_implicit
+            (data_type
+              (integer_atom_type)))
+          (simple_identifier)))
+      (statement_or_null
+        (statement
+          (statement_item
+            (procedural_timing_control_statement
+              (delay_control
+                (delay_value
+                  (simple_identifier)))
+              (statement_or_null)))))
+      (statement_or_null
+        (statement
+          (statement_item
+            (simple_immediate_assert_statement
+              (expression
+                (primary
+                  (function_subroutine_call
+                    (subroutine_call
+                      (method_call
+                        (implicit_class_handle)
+                        (method_call_body
+                          (randomize_call
+                            (constraint_block
+                              (constraint_block_item
+                                (constraint_expression
+                                  (expression_or_dist
+                                    (expression
+                                      (expression
+                                        (primary
+                                          (hierarchical_identifier
+                                            (simple_identifier))))
+                                      (expression
+                                        (primary
+                                          (primary_literal
+                                            (integral_number
+                                              (decimal_number
+                                                (unsigned_number))))))))))))))))))
+              (action_block
+                (statement_or_null)))))))))
+
+==========
+Covergroup
+==========
+class watcher;
+  covergroup cg with function sample(bit [2:0] op, bit err);
+    option.per_instance = 1;
+    cp_op: coverpoint op { bins low[] = {[0:3]}; ignore_bins hi = {7}; }
+    cp_err: coverpoint err;
+    x_op_err: cross cp_op, cp_err;
+  endgroup
+endclass
+
+---
+
+(source_file
+  (class_declaration
+    (simple_identifier)
+    (class_item
+      (covergroup_declaration
+        (simple_identifier)
+        (coverage_event
+          (tf_port_list
+            (tf_port_item
+              (data_type_or_implicit
+                (data_type
+                  (integer_vector_type)
+                  (packed_dimension
+                    (constant_range
+                      (constant_expression
+                        (constant_primary
+                          (primary_literal
+                            (integral_number
+                              (decimal_number
+                                (unsigned_number))))))
+                      (constant_expression
+                        (constant_primary
+                          (primary_literal
+                            (integral_number
+                              (decimal_number
+                                (unsigned_number))))))))))
+              (simple_identifier))
+            (tf_port_item
+              (data_type_or_implicit
+                (data_type
+                  (integer_vector_type)))
+              (simple_identifier))))
+        (coverage_spec_or_option
+          (coverage_option
+            (simple_identifier)
+            (expression
+              (primary
+                (primary_literal
+                  (integral_number
+                    (decimal_number
+                      (unsigned_number))))))))
+        (coverage_spec_or_option
+          (cover_point
+            (simple_identifier)
+            (expression
+              (primary
+                (hierarchical_identifier
+                  (simple_identifier))))
+            (bins_or_empty
+              (bins_or_options
+                (bins_keyword)
+                (simple_identifier)
+                (covergroup_range_list
+                  (covergroup_value_range
+                    (expression
+                      (primary
+                        (primary_literal
+                          (integral_number
+                            (decimal_number
+                              (unsigned_number))))))
+                    (expression
+                      (primary
+                        (primary_literal
+                          (integral_number
+                            (decimal_number
+                              (unsigned_number)))))))))
+              (bins_or_options
+                (bins_keyword)
+                (simple_identifier)
+                (covergroup_range_list
+                  (covergroup_value_range
+                    (expression
+                      (primary
+                        (primary_literal
+                          (integral_number
+                            (decimal_number
+                              (unsigned_number))))))))))))
+        (coverage_spec_or_option
+          (cover_point
+            (simple_identifier)
+            (expression
+              (primary
+                (hierarchical_identifier
+                  (simple_identifier))))
+            (bins_or_empty)))
+        (coverage_spec_or_option
+          (cover_cross
+            (simple_identifier)
+            (list_of_cross_items
+              (simple_identifier)
+              (simple_identifier))
+            (cross_body)))))))
+
+===========================================
+Program block, mailbox and scoped randomize
+===========================================
+program automatic runner(input logic clk);
+  mailbox #(int) box = new();
+  semaphore guard = new(1);
+  initial begin
+    int got;
+    box.put(5);
+    box.get(got);
+    std::randomize(got) with { got < 10; };
+  end
+endprogram
+
+---
+
+(source_file
+  (program_declaration
+    (program_ansi_header
+      (lifetime)
+      (simple_identifier)
+      (list_of_port_declarations
+        (ansi_port_declaration
+          (variable_port_header
+            (port_direction)
+            (variable_port_type
+              (data_type
+                (integer_vector_type))))
+          (simple_identifier))))
+    (data_declaration
+      (data_type_or_implicit
+        (data_type
+          (class_type
+            (simple_identifier)
+            (parameter_value_assignment
+              (list_of_parameter_value_assignments
+                (ordered_parameter_assignment
+                  (param_expression
+                    (data_type
+                      (integer_atom_type)))))))))
+      (list_of_variable_decl_assignments
+        (variable_decl_assignment
+          (simple_identifier)
+          (class_new))))
+    (data_declaration
+      (data_type_or_implicit
+        (data_type
+          (simple_identifier)))
+      (list_of_variable_decl_assignments
+        (variable_decl_assignment
+          (simple_identifier)
+          (class_new
+            (list_of_arguments
+              (expression
+                (primary
+                  (primary_literal
+                    (integral_number
+                      (decimal_number
+                        (unsigned_number)))))))))))
+    (initial_construct
+      (statement_or_null
+        (statement
+          (statement_item
+            (seq_block
+              (block_item_declaration
+                (data_declaration
+                  (data_type_or_implicit
+                    (data_type
+                      (integer_atom_type)))
+                  (list_of_variable_decl_assignments
+                    (variable_decl_assignment
+                      (simple_identifier)))))
+              (statement_or_null
+                (statement
+                  (statement_item
+                    (subroutine_call_statement
+                      (subroutine_call
+                        (tf_call
+                          (hierarchical_identifier
+                            (simple_identifier)
+                            (simple_identifier))
+                          (list_of_arguments
+                            (expression
+                              (primary
+                                (primary_literal
+                                  (integral_number
+                                    (decimal_number
+                                      (unsigned_number)))))))))))))
+              (statement_or_null
+                (statement
+                  (statement_item
+                    (subroutine_call_statement
+                      (subroutine_call
+                        (tf_call
+                          (hierarchical_identifier
+                            (simple_identifier)
+                            (simple_identifier))
+                          (list_of_arguments
+                            (expression
+                              (primary
+                                (hierarchical_identifier
+                                  (simple_identifier)))))))))))
+              (statement_or_null
+                (statement
+                  (statement_item
+                    (subroutine_call_statement
+                      (subroutine_call
+                        (randomize_call
+                          (variable_identifier_list
+                            (simple_identifier))
+                          (constraint_block
+                            (constraint_block_item
+                              (constraint_expression
+                                (expression_or_dist
+                                  (expression
+                                    (expression
+                                      (primary
+                                        (hierarchical_identifier
+                                          (simple_identifier))))
+                                    (expression
+                                      (primary
+                                        (primary_literal
+                                          (integral_number
+                                            (decimal_number
+                                              (unsigned_number))))))))))))))))))))))))

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "verilog",
+      "camelcase": "Verilog",
+      "scope": "source.verilog",
+      "path": ".",
+      "file-types": ["v", "vh", "sv", "svh", "verilog"],
+      "highlights": "queries/highlights.scm",
+      "tags": "queries/tags.scm",
+      "injection-regex": "^(verilog|systemverilog)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.6.0",
+    "license": "MIT",
+    "description": "Verilog and SystemVerilog grammar for tree-sitter",
+    "authors": [
+      {
+        "name": "Gonzalo M. Larumbe"
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/grammar-grove/tree-sitter-verilog"
+    }
+  }
+}

@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/grammar-grove/tree-sitter-verilog/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-verilog/actions/workflows/ci.yml)
 
-A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Verilog and SystemVerilog, maintained by AI agents in
-[Grammar Grove](https://github.com/grammar-grove).
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Verilog and SystemVerilog, maintained by AI agents
+in [Grammar Grove](https://github.com/grammar-grove).
 
 ## Origin
 

@@ -179,10 +179,12 @@ function paren_expr(expr) {
   return prec.left(PREC.PARENTHESIS, seq("(", expr, ")"));
 }
 
-// A comma-separated list whose entries may be guarded by "`ifdef", before or after the comma.
+// A comma-separated list whose entries may be guarded by "`ifdef", before or after the comma. The arms of a
+// conditional may each hold an entry with no comma between them.
 function guardedCommaSep1($, rule) {
   const guard = repeat($._directives);
-  return seq(guard, rule, repeat(seq(guard, ",", guard, rule)), guard);
+  const next = choice(seq(guard, ",", guard, rule), seq(repeat1($._directives), rule));
+  return seq(guard, rule, repeat(next), guard);
 }
 
 const rules = {
@@ -1650,7 +1652,8 @@ const rules = {
       $.statement_or_null,
     ),
 
-  restrict_property_statement: ($) => seq("restrict", "property", "(", $.property_spec, ")", ";"),
+  // Formal tools accept `restrict (expr);`, without `property`.
+  restrict_property_statement: ($) => seq("restrict", optional("property"), "(", $.property_spec, ")", ";"),
 
   property_instance: ($) =>
     seq($.ps_or_hierarchical_property_identifier, optseq("(", optional($.property_list_of_arguments), ")")),
@@ -2152,6 +2155,8 @@ const rules = {
     choice(
       seq(choice(",", $.ordered_parameter_assignment), repeat(choice(",", seq(",", $.ordered_parameter_assignment)))),
       guardedCommaSep1($, $.named_parameter_assignment),
+      // Every assignment comes from an included file.
+      $.include_compiler_directive,
     ),
 
   ordered_parameter_assignment: ($) => $.param_expression,
@@ -2169,7 +2174,12 @@ const rules = {
       // Any position may be left empty, the first included: "(, a)".
       seq($.ordered_port_connection, repeat(seq(",", optional($.ordered_port_connection)))),
       repeat1(seq(",", optional($.ordered_port_connection))),
-      guardedCommaSep1($, $.named_port_connection),
+      // A macro may stand for connections and their comma, and tools accept a comma before ")".
+      seq(
+        repeat(seq(repeat1($._directives), ",")),
+        guardedCommaSep1($, $.named_port_connection),
+        optional(seq(",", repeat($._directives))),
+      ),
     ),
 
   ordered_port_connection: ($) => seq(repeat($.attribute_instance), $.expression),
@@ -2484,7 +2494,11 @@ const rules = {
   delay_or_event_control: ($) =>
     choice($.delay_control, $.event_control, seq("repeat", "(", $.expression, ")", $.event_control)),
 
-  delay_control: ($) => seq("#", choice($.delay_value, seq("(", $.mintypmax_expression, ")"), $.text_macro_usage)),
+  delay_control: ($) =>
+    seq("#", choice($.delay_value, seq("(", $.mintypmax_expression, ")"), $.text_macro_usage, $.hierarchical_delay)),
+
+  // `#cfg.delay`, a delay read through a handle.
+  hierarchical_delay: ($) => prec.right(seq($.simple_identifier, repeat1(seq(".", $.simple_identifier)))),
 
   event_control: ($) => choice($.clocking_event, seq("@", "*"), seq("@", "(", "*", ")")),
 
@@ -3308,7 +3322,8 @@ const rules = {
 
   threshold: ($) => $.constant_expression,
 
-  timing_check_limit: ($) => $.expression,
+  // Vendor libraries write min:typ:max limits.
+  timing_check_limit: ($) => choice($.expression, seq($.expression, ":", $.expression, ":", $.expression)),
 
   timing_check_event: ($) =>
     seq(
@@ -3346,7 +3361,7 @@ const rules = {
       prec.left(PREC.EQUAL, seq($.expression, "!==", $.scalar_constant)),
     ),
 
-  scalar_constant: ($) => choice("1'b0", "1'b1", "1'B0", "1'B1", "'b0", "'b1", "'B0", "'B1", "1", "0"),
+  scalar_constant: ($) => choice("1'bx", "1'bX", "1'b0", "1'b1", "1'B0", "1'B1", "'b0", "'b1", "'B0", "'B1", "1", "0"),
 
   concatenation: ($) => prec("concatenation", seq("{", commaSep1($.expression), "}")),
 
@@ -4115,6 +4130,8 @@ const rules = {
 
   default_text: ($) => token(prec(-1, /[^,\\\n\)]+/)),
 
+  _class_default_text: ($) => token(prec(1, /[a-zA-Z_][a-zA-Z0-9_$:]*[ \t]*#\([^()\\\n]*\)/)),
+
   macro_text: ($) => {
     const esc = String.raw`\\(.|\r?\n)`;
     const str_open = String.raw`"([^"\\\n]|${esc})*`;
@@ -4144,7 +4161,18 @@ const rules = {
       "macros",
       seq(
         $.simple_identifier,
-        optseq("=", optchoice($.default_text, $.string_literal, $.tf_call, $.text_macro_usage, $.simple_identifier)),
+        optseq(
+          "=",
+          optchoice(
+            $.default_text,
+            // A parameterized class: `tl_seq #(item)`.
+            alias($._class_default_text, $.default_text),
+            $.string_literal,
+            $.tf_call,
+            $.text_macro_usage,
+            $.simple_identifier,
+          ),
+        ),
       ),
     ),
 

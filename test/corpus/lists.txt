@@ -1,0 +1,328 @@
+==========================================
+Conditional arms each holding a list entry
+==========================================
+
+module m #(
+`ifdef A
+  parameter p = 1
+`else
+  parameter p = 0
+`endif
+) (
+`ifdef A
+  input a
+`else
+  output a
+`endif
+);
+endmodule
+
+---
+
+(source_file
+  (module_declaration
+    (module_ansi_header
+      (module_keyword)
+      (simple_identifier)
+      (parameter_port_list
+        (conditional_compilation_directive
+          (ifdef_condition
+            (simple_identifier)))
+        (parameter_port_declaration
+          (parameter_declaration
+            (list_of_param_assignments
+              (param_assignment
+                (simple_identifier)
+                (constant_param_expression
+                  (constant_mintypmax_expression
+                    (constant_expression
+                      (constant_primary
+                        (primary_literal
+                          (integral_number
+                            (decimal_number
+                              (unsigned_number))))))))))))
+        (conditional_compilation_directive)
+        (parameter_port_declaration
+          (parameter_declaration
+            (list_of_param_assignments
+              (param_assignment
+                (simple_identifier)
+                (constant_param_expression
+                  (constant_mintypmax_expression
+                    (constant_expression
+                      (constant_primary
+                        (primary_literal
+                          (integral_number
+                            (decimal_number
+                              (unsigned_number))))))))))))
+        (conditional_compilation_directive))
+      (list_of_port_declarations
+        (conditional_compilation_directive
+          (ifdef_condition
+            (simple_identifier)))
+        (ansi_port_declaration
+          (net_port_header
+            (port_direction))
+          (simple_identifier))
+        (conditional_compilation_directive)
+        (ansi_port_declaration
+          (net_port_header
+            (port_direction))
+          (simple_identifier))
+        (conditional_compilation_directive)))))
+
+===============================================
+Macros and a trailing comma in connection lists
+===============================================
+
+module m;
+  sub u (`PORTS(a), .b(b));
+  sub v (.b(b), `PORTS(a));
+  sub w (.a(a), .b(b), );
+  sub #(
+`include "params.vh"
+  ) x (.a(a));
+endmodule
+
+---
+
+(source_file
+  (module_declaration
+    (module_ansi_header
+      (module_keyword)
+      (simple_identifier))
+    (module_instantiation
+      (simple_identifier)
+      (hierarchical_instance
+        (name_of_instance
+          (simple_identifier))
+        (list_of_port_connections
+          (text_macro_usage
+            (simple_identifier)
+            (list_of_actual_arguments
+              (actual_argument
+                (param_expression
+                  (mintypmax_expression
+                    (expression
+                      (primary
+                        (hierarchical_identifier
+                          (simple_identifier)))))))))
+          (named_port_connection
+            (simple_identifier)
+            (expression
+              (primary
+                (hierarchical_identifier
+                  (simple_identifier))))))))
+    (module_instantiation
+      (simple_identifier)
+      (hierarchical_instance
+        (name_of_instance
+          (simple_identifier))
+        (list_of_port_connections
+          (named_port_connection
+            (simple_identifier)
+            (expression
+              (primary
+                (hierarchical_identifier
+                  (simple_identifier)))))
+          (text_macro_usage
+            (simple_identifier)
+            (list_of_actual_arguments
+              (actual_argument
+                (param_expression
+                  (mintypmax_expression
+                    (expression
+                      (primary
+                        (hierarchical_identifier
+                          (simple_identifier))))))))))))
+    (module_instantiation
+      (simple_identifier)
+      (hierarchical_instance
+        (name_of_instance
+          (simple_identifier))
+        (list_of_port_connections
+          (named_port_connection
+            (simple_identifier)
+            (expression
+              (primary
+                (hierarchical_identifier
+                  (simple_identifier)))))
+          (named_port_connection
+            (simple_identifier)
+            (expression
+              (primary
+                (hierarchical_identifier
+                  (simple_identifier))))))))
+    (module_instantiation
+      (simple_identifier)
+      (parameter_value_assignment
+        (list_of_parameter_value_assignments
+          (include_compiler_directive
+            (quoted_string
+              (quoted_string_item)))))
+      (hierarchical_instance
+        (name_of_instance
+          (simple_identifier))
+        (list_of_port_connections
+          (named_port_connection
+            (simple_identifier)
+            (expression
+              (primary
+                (hierarchical_identifier
+                  (simple_identifier))))))))))
+
+=================================================
+Restrict without property and hierarchical delays
+=================================================
+
+module m;
+  restrict (a != b);
+  initial #cfg.delay x = 1;
+endmodule
+
+---
+
+(source_file
+  (module_declaration
+    (module_ansi_header
+      (module_keyword)
+      (simple_identifier))
+    (concurrent_assertion_item
+      (restrict_property_statement
+        (property_spec
+          (property_expr
+            (sequence_expr
+              (expression_or_dist
+                (expression
+                  (expression
+                    (primary
+                      (hierarchical_identifier
+                        (simple_identifier))))
+                  (expression
+                    (primary
+                      (hierarchical_identifier
+                        (simple_identifier)))))))))))
+    (initial_construct
+      (statement_or_null
+        (statement
+          (statement_item
+            (procedural_timing_control_statement
+              (delay_control
+                (hierarchical_delay
+                  (simple_identifier)
+                  (simple_identifier)))
+              (statement_or_null
+                (statement
+                  (statement_item
+                    (blocking_assignment
+                      (operator_assignment
+                        (variable_lvalue
+                          (hierarchical_identifier
+                            (simple_identifier)))
+                        (assignment_operator)
+                        (expression
+                          (primary
+                            (primary_literal
+                              (integral_number
+                                (decimal_number
+                                  (unsigned_number))))))))))))))))))
+
+======================================
+Timing check limits and unknown values
+======================================
+
+module m;
+  specify
+    $setup(d, posedge clk, 0:0:0);
+    $hold(posedge clk &&& (en == 1'bx), d, 1);
+  endspecify
+endmodule
+
+---
+
+(source_file
+  (module_declaration
+    (module_ansi_header
+      (module_keyword)
+      (simple_identifier))
+    (specify_block
+      (specify_item
+        (system_timing_check
+          ($setup_timing_check
+            (data_event
+              (timing_check_event
+                (specify_input_terminal_descriptor
+                  (simple_identifier))))
+            (reference_event
+              (timing_check_event
+                (timing_check_event_control)
+                (specify_input_terminal_descriptor
+                  (simple_identifier))))
+            (timing_check_limit
+              (expression
+                (primary
+                  (primary_literal
+                    (integral_number
+                      (decimal_number
+                        (unsigned_number))))))
+              (expression
+                (primary
+                  (primary_literal
+                    (integral_number
+                      (decimal_number
+                        (unsigned_number))))))
+              (expression
+                (primary
+                  (primary_literal
+                    (integral_number
+                      (decimal_number
+                        (unsigned_number))))))))))
+      (specify_item
+        (system_timing_check
+          ($hold_timing_check
+            (reference_event
+              (timing_check_event
+                (timing_check_event_control)
+                (specify_input_terminal_descriptor
+                  (simple_identifier))
+                (timing_check_condition
+                  (scalar_timing_check_condition
+                    (expression
+                      (primary
+                        (hierarchical_identifier
+                          (simple_identifier))))
+                    (scalar_constant)))))
+            (data_event
+              (timing_check_event
+                (specify_input_terminal_descriptor
+                  (simple_identifier))))
+            (timing_check_limit
+              (expression
+                (primary
+                  (primary_literal
+                    (integral_number
+                      (decimal_number
+                        (unsigned_number)))))))))))))
+
+===============================================
+Parameterized class as a macro argument default
+===============================================
+
+`define e(name_, seq_t_ = seq_c #(item_t), s) \
+  name_ s
+
+---
+
+(source_file
+  (text_macro_definition
+    (text_macro_name
+      (simple_identifier)
+      (list_of_formal_arguments
+        (formal_argument
+          (simple_identifier))
+        (formal_argument
+          (simple_identifier)
+          (default_text))
+        (formal_argument
+          (simple_identifier))))
+    (macro_text)))

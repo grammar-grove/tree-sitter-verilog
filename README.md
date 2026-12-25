@@ -16,23 +16,25 @@ The grammar covers Verilog and SystemVerilog and is named `verilog`, so it links
 
 ## Known limitations
 
-The grammar parses source as written; it does not run the preprocessor. These give an error:
+The grammar parses source as written; it does not run the preprocessor, so these give an error:
 
-- Conditional directives that split a construct, such as a declaration header with two variants. Directives between the
-  entries of parameter, port and connection lists parse.
-- A macro that stands for part of a construct, such as `` `WITH (x) `` after a bin, or `` `PORT(a), .b(b) `` in a list.
-- Statements as macro arguments, such as `` `SPIN(wait (done);) ``: accepting them needs many parser conflicts.
-- Include files holding a fragment, such as a bare list of enum names.
+- Conditional directives that split a construct, such as two variants of a declaration header, or arms that leave a
+  declaration after a statement once both are read. Arms holding whole entries of a parameter, port or connection list
+  parse.
+- A macro that stands for part of a construct, such as `` `WITH (x) `` after a bin: its text is unknown.
+- Statements as macro arguments, such as `` `SPIN(wait (done);) ``. Arguments are read as expressions, and accepting
+  statements there needs many parser conflicts in a parser that is already large.
+- Include files holding a fragment, such as a bare list of enum names or class methods without their class.
 
 Other limits:
 
-- SystemVerilog keywords (`bit`, `ref`, `var`, `local`, `expect` and so on) cannot be identifiers, also in Verilog files.
-- A signal named `ms`, `us`, `ns`, `ps` or `fs` right after a delay reads as a time unit.
-- `restrict(...)` without `property`, `$` in a module name's first position, an attribute between a function name and its
-  arguments, a hierarchical delay such as `#cfg.delay`, and operator pairs outside the standard (`~ |a`, `a ~& b`) are not
-  accepted.
-- `$setup` and `$hold` limits and conditions outside the standard (`0:0:0`, `1'bx`) are not accepted.
-- Verilog-AMS is not covered.
+- SystemVerilog keywords (`bit`, `ref`, `var`, `local`, `expect` and so on) cannot be identifiers, also in Verilog
+  files: one grammar with one keyword set reads both languages.
+- A signal named `ms`, `us`, `ns`, `ps` or `fs` right after a delay reads as a time unit. The lexer has to choose
+  before it sees what follows, and `#10 ns` with a space is common.
+- An attribute between a function name and its arguments, `f (* a *) (b)`, is rarely written and is not accepted.
+- Source that the standard rejects is not accepted, such as `$` at the start of a module name or `a ~& b`.
+- Verilog-AMS is a different language and is not covered.
 
 ## Use
 

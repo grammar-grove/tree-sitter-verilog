@@ -4691,6 +4691,10 @@
           "named": true
         },
         {
+          "type": "hierarchical_delay",
+          "named": true
+        },
+        {
           "type": "mintypmax_expression",
           "named": true
         },
@@ -6774,6 +6778,21 @@
           }
         ]
       }
+    }
+  },
+  {
+    "type": "hierarchical_delay",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "simple_identifier",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -16284,7 +16303,7 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {

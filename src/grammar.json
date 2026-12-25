@@ -2027,29 +2027,50 @@
                     {
                       "type": "REPEAT",
                       "content": {
-                        "type": "SEQ",
+                        "type": "CHOICE",
                         "members": [
                           {
-                            "type": "REPEAT",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "_directives"
-                            }
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "_directives"
+                                }
+                              },
+                              {
+                                "type": "STRING",
+                                "value": ","
+                              },
+                              {
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "_directives"
+                                }
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "parameter_port_declaration"
+                              }
+                            ]
                           },
                           {
-                            "type": "STRING",
-                            "value": ","
-                          },
-                          {
-                            "type": "REPEAT",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "_directives"
-                            }
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "parameter_port_declaration"
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "REPEAT1",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "_directives"
+                                }
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "parameter_port_declaration"
+                              }
+                            ]
                           }
                         ]
                       }
@@ -2315,26 +2336,8 @@
                 {
                   "type": "REPEAT",
                   "content": {
-                    "type": "SEQ",
+                    "type": "CHOICE",
                     "members": [
-                      {
-                        "type": "REPEAT",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_directives"
-                        }
-                      },
-                      {
-                        "type": "STRING",
-                        "value": ","
-                      },
-                      {
-                        "type": "REPEAT",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_directives"
-                        }
-                      },
                       {
                         "type": "SEQ",
                         "members": [
@@ -2342,12 +2345,63 @@
                             "type": "REPEAT",
                             "content": {
                               "type": "SYMBOL",
-                              "name": "attribute_instance"
+                              "name": "_directives"
                             }
                           },
                           {
-                            "type": "SYMBOL",
-                            "name": "ansi_port_declaration"
+                            "type": "STRING",
+                            "value": ","
+                          },
+                          {
+                            "type": "REPEAT",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_directives"
+                            }
+                          },
+                          {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_instance"
+                                }
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "ansi_port_declaration"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "REPEAT1",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_directives"
+                            }
+                          },
+                          {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_instance"
+                                }
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "ansi_port_declaration"
+                              }
+                            ]
                           }
                         ]
                       }
@@ -11494,8 +11548,16 @@
           "value": "restrict"
         },
         {
-          "type": "STRING",
-          "value": "property"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "property"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "STRING",
@@ -17255,29 +17317,50 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "SEQ",
+                "type": "CHOICE",
                 "members": [
                   {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_directives"
-                    }
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_directives"
+                        }
+                      },
+                      {
+                        "type": "STRING",
+                        "value": ","
+                      },
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_directives"
+                        }
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "named_parameter_assignment"
+                      }
+                    ]
                   },
                   {
-                    "type": "STRING",
-                    "value": ","
-                  },
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_directives"
-                    }
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "named_parameter_assignment"
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT1",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_directives"
+                        }
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "named_parameter_assignment"
+                      }
+                    ]
                   }
                 ]
               }
@@ -17290,6 +17373,10 @@
               }
             }
           ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "include_compiler_directive"
         }
       ]
     },
@@ -17462,21 +17549,10 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "SYMBOL",
-                "name": "_directives"
-              }
-            },
-            {
-              "type": "SYMBOL",
-              "name": "named_port_connection"
-            },
-            {
-              "type": "REPEAT",
-              "content": {
                 "type": "SEQ",
                 "members": [
                   {
-                    "type": "REPEAT",
+                    "type": "REPEAT1",
                     "content": {
                       "type": "SYMBOL",
                       "name": "_directives"
@@ -17485,27 +17561,107 @@
                   {
                     "type": "STRING",
                     "value": ","
-                  },
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_directives"
-                    }
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "named_port_connection"
                   }
                 ]
               }
             },
             {
-              "type": "REPEAT",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_directives"
-              }
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_directives"
+                  }
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "named_port_connection"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "REPEAT",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_directives"
+                            }
+                          },
+                          {
+                            "type": "STRING",
+                            "value": ","
+                          },
+                          {
+                            "type": "REPEAT",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_directives"
+                            }
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "named_port_connection"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "REPEAT1",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_directives"
+                            }
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "named_port_connection"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_directives"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": ","
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_directives"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
             }
           ]
         }
@@ -20243,10 +20399,43 @@
             {
               "type": "SYMBOL",
               "name": "text_macro_usage"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "hierarchical_delay"
             }
           ]
         }
       ]
+    },
+    "hierarchical_delay": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "simple_identifier"
+          },
+          {
+            "type": "REPEAT1",
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "."
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "simple_identifier"
+                }
+              ]
+            }
+          }
+        ]
+      }
     },
     "event_control": {
       "type": "CHOICE",
@@ -26232,8 +26421,38 @@
       "name": "constant_expression"
     },
     "timing_check_limit": {
-      "type": "SYMBOL",
-      "name": "expression"
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "expression"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "expression"
+            },
+            {
+              "type": "STRING",
+              "value": ":"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "expression"
+            },
+            {
+              "type": "STRING",
+              "value": ":"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "expression"
+            }
+          ]
+        }
+      ]
     },
     "timing_check_event": {
       "type": "SEQ",
@@ -26555,6 +26774,14 @@
     "scalar_constant": {
       "type": "CHOICE",
       "members": [
+        {
+          "type": "STRING",
+          "value": "1'bx"
+        },
+        {
+          "type": "STRING",
+          "value": "1'bX"
+        },
         {
           "type": "STRING",
           "value": "1'b0"
@@ -35533,6 +35760,17 @@
         }
       }
     },
+    "_class_default_text": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "PATTERN",
+          "value": "[a-zA-Z_][a-zA-Z0-9_$:]*[ \\t]*#\\([^()\\\\\\n]*\\)"
+        }
+      }
+    },
     "macro_text": {
       "type": "TOKEN",
       "content": {
@@ -35666,6 +35904,15 @@
                           {
                             "type": "SYMBOL",
                             "name": "default_text"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_class_default_text"
+                            },
+                            "named": true,
+                            "value": "default_text"
                           },
                           {
                             "type": "SYMBOL",

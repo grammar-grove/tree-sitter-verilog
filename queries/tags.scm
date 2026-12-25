@@ -8,9 +8,14 @@
 (program_ansi_header name: (simple_identifier) @name) @definition.module
 
 (package_declaration name: (simple_identifier) @name) @definition.module
+(checker_declaration name: (simple_identifier) @name) @definition.module
 
 (class_declaration name: (simple_identifier) @name) @definition.class
 (interface_class_declaration name: (simple_identifier) @name) @definition.interface
+; `covergroup extends C` declares a covergroup named `C`, the same as the one it overrides.
+(covergroup_declaration
+  [name: (simple_identifier) @name
+   parent: (simple_identifier) @name]) @definition.class
 
 ; `parameter` and `localparam`, in a module body or a parameter port list.
 (param_assignment . (simple_identifier) @name) @definition.constant

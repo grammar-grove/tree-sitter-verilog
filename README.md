@@ -24,7 +24,8 @@ The grammar parses source as written; it does not run the preprocessor, so these
 - A macro that stands for part of a construct, such as `` `WITH (x) `` after a bin: its text is unknown.
 - Statements as macro arguments, such as `` `SPIN(wait (done);) ``. Arguments are read as expressions, and accepting
   statements there needs many parser conflicts in a parser that is already large.
-- Include files holding a fragment, such as a bare list of enum names or class methods without their class.
+- Include files holding a fragment, such as a bare list of enum names, or class methods with qualifiers such as
+  `virtual` without their class.
 
 Other limits:
 
